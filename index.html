@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MarketVedaPro · Live Indian stocks, IPOs, F&amp;O, gold &amp; silver</title>
-<meta name="description" content="MarketVedaPro: live NSE and BSE stocks, top movers, tomorrow's watch, F&amp;O, IPOs with GMP and allotment status, gold and silver rates. Know More. Invest Smarter.">
+<meta name="description" content="MarketVedaPro: live NSE stocks, top movers, tomorrow's watch, F&amp;O, IPOs and allotment, gold and silver rates. Know More. Invest Smarter.">
 <meta name="theme-color" content="#0c0d10">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -273,7 +273,7 @@ function homeTiles(){
  const s=D.idx?.SENSEX,bn=D.idx?.BANKNIFTY,P=store.get('mvp.pans',[]),W=getW(),G=D.gold;
  const T=(k,title,big,sub,wide)=>`<a class="ht${wide?' wide':''}" data-k="${k}" href="#${k}"><span class="hh">${svg(k)}${title}</span><b>${big}</b><div class="sub">${sub}</div></a>`;
  return `<h2 class="secT">Everything today</h2><div class="home">
-  ${T('stocks','Top movers',g?`${esc(g.n||g.s)} <span class="up" style="font-size:.8em">${pc(g.p)}</span>`:'–',l?`Biggest fall: ${esc(l.n||l.s)} <span class="dn">${pc(l.p)}</span>`:'Every NSE and BSE stock',true)}
+  ${T('stocks','Top movers',g?`${esc(g.n||g.s)} <span class="up" style="font-size:.8em">${pc(g.p)}</span>`:'–',l?`Biggest fall: ${esc(l.n||l.s)} <span class="dn">${pc(l.p)}</span>`:'Every NSE stock',true)}
   ${T('tomorrow',"Tomorrow's watch",`${w.up.length} up · ${w.dn.length} down`,tw0?`Top pick: ${esc(tw0.n)}`:'Signals after 3:20 PM')}
   ${T('fno','F&amp;O signals',fo?`<span class="${cls(fo.p)}">${pc(fo.p)}</span>`:'–',fo?`${esc(fo.n||fo.s)} · ${(D.fno||[]).length} stocks with lots`:'Lots and costs')}
   ${T('ipos','IPOs',`${op.length} open now`,al.length?`<span class="up">${al.length} allotment${al.length>1?'s':''} out</span>`:`${ip.filter(i=>i.st==='upcoming').length} coming soon`)}
@@ -297,9 +297,9 @@ function renderToday(){const el=$('#p-today');
   <li>Sensex <b class="${cls(ix('SENSEX'))}">${pc(ix('SENSEX'))}</b>, Bank Nifty <b class="${cls(ix('BANKNIFTY'))}">${pc(ix('BANKNIFTY'))}</b>.</li>
   <li>Midcaps <b class="${cls(ix('MIDCAP'))}">${pc(ix('MIDCAP'))}</b>, smallcaps <b class="${cls(ix('SMALLCAP'))}">${pc(ix('SMALLCAP'))}</b>. India VIX at <b>${f2(D.idx?.VIX?.c)}</b>.</li>
   ${D.gold?`<li>Gold 24K <b>${inr(D.gold.g24)}</b> per 10 g, silver <b>${inr(D.gold.s)}</b> per kg.</li>`:''}</ul>
-  ${gauge(Math.max(-100,Math.min(100,(n.p||0)*60)))}<p class="note" style="text-align:center;margin-top:2px">Market mood from breadth, Nifty, mid and small caps, and VIX</p></div>
+  ${gauge(Math.max(-100,Math.min(100,(n.p||0)*60)))}<p class="note" style="text-align:center;margin-top:2px">Market mood from Nifty's move today</p></div>
  <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>Today's outlook</h2><button class="btn" id="shr" style="margin:0">Share</button></div>
-  <p class="mut" style="font-size:14px">Signals from ${w.nh?num(w.nh):'the day\'s'} news headlines, quarterly results, global cues and the last session's price and volume. Updated ${when(w.t||D.t)}.</p>
+  <p class="mut" style="font-size:14px">Signals from the last session's closing moves and upcoming results dates, with global cues. Updated ${when(w.t||D.t)}.</p>
   <div class="chips">${(D.cues||[]).map(c=>chip(c[0],c[1])).join('')}</div>
   ${segs('todT',[['up',`Likely up<i>${w.up.length}</i>`],['dn',`Likely down<i>${w.dn.length}</i>`],['fo','F&amp;O']],todTab)}
   <div id="todL"></div></div>`;
@@ -315,9 +315,9 @@ function renderToday(){const el=$('#p-today');
 /* ---------- Tomorrow ---------- */
 let twK='up';
 function renderTomorrow(){const w=D?.tw;if(!w)return;
- $('#p-tomorrow').innerHTML=band({lbl:`<span class="dot"></span>Updated ${when(w.t)}`,title:"Tomorrow's watch",p:'Stocks with signals for the next session: strong closes, results and news. Research signals, not advice.',seal:'₹50',seed:2})+`
+ $('#p-tomorrow').innerHTML=band({lbl:`<span class="dot"></span>Updated ${when(w.t)}`,title:"Tomorrow's watch",p:'Stocks with signals for the next session: today\'s biggest closing moves and results due. Research signals, not advice.',seal:'₹50',seed:2})+`
  ${segs('twSeg',[['up',`May rise<i>${w.up.length}</i>`],['dn',`May fall<i>${w.dn.length}</i>`]],twK)}<div id="twList"></div>
- <div class="card"><h2>Track record</h2><div style="display:flex;align-items:baseline;gap:8px"><span class="big" style="font-size:30px">${num(w.rec?.hit)}/${num(w.rec?.tot)}</span><span class="mut">calls went the right way</span></div><div class="bar2"><i style="width:${num(w.rec?.tot)?Math.min(100,num(w.rec.hit)/num(w.rec.tot)*100):0}%"></i></div><p class="note">Checked at 3:31 PM against the day's close, every trading day.</p></div>`;
+ <div class="card"><h2>Track record</h2><div style="display:flex;align-items:baseline;gap:8px"><span class="big" style="font-size:30px">${num(w.rec?.hit)}/${num(w.rec?.tot)}</span><span class="mut">calls went the right way</span></div><div class="bar2"><i style="width:${num(w.rec?.tot)?Math.min(100,num(w.rec.hit)/num(w.rec.tot)*100):0}%"></i></div><p class="note">Checked after the close against the next session's move, every trading day.</p></div>`;
  const draw=k=>{const a=[...w[k]].sort((x,y)=>k==='up'?y.p-x.p:x.p-y.p);
   $('#twList').innerHTML=a.map((s,i)=>`<div class="sc ${s.p>=0?'su':'sd'}" data-sym="${esc(s.s)}"><div class="row" style="grid-template-columns:18px 40px minmax(0,1fr) auto"><span class="rank">${i+1}</span>${logo(s)}<div><div class="nm">${esc(s.n)}</div><div class="sub">${vs(s)}${esc(s.s)}</div></div><div class="rt"><div class="px">₹${f2(s.c)}</div>${badge(s)}</div></div>${s.tag?`<span class="tag">${esc(s.tag)}</span>`:''}<div class="why">${esc(s.why)}</div></div>`).join('')||'<div class="empty">No signals for tomorrow yet.</div>'};
  onSeg('twSeg',k=>{twK=k;draw(k)});draw(twK)}
@@ -327,7 +327,7 @@ let foK='up';
 function renderFno(){const f=D?.fno;if(!f)return;
  $('#p-fno').innerHTML=band({lbl:lv(),title:'Futures &amp; options',p:`${f.length} F&amp;O stocks with lot sizes and the cost of one lot.`,seal:'₹2000',seed:3})+`<div class="warn"><b>9 out of 10 individual F&amp;O traders lose money</b> (SEBI study). Research signals only, not tips.</div>
  <div class="card">${segs('foSeg',[['up','Today'],['nx','Next day'],['all','All · lots']],foK)}<div id="foList"></div></div>`;
- const row=s=>`<div class="row" data-sym="${esc(s.s)}">${logo(s)}<div><div class="nm">${esc(s.n)}</div><div class="sub" style="white-space:normal">${vs(s)}Lot ${num(s.lot)} · 1 lot ≈ ${inr(num(s.fp)*num(s.lot))}${s.res?` · <b style="color:var(--c)">Results ${esc(s.res)}</b>`:''}</div></div><div class="rt"><div class="px">₹${f2(s.c)}</div><div class="bdg ${cls(s.p)}">${pc(s.p)}</div><div class="sub">OI ${pc(s.oi)}</div></div></div>`;
+ const row=s=>`<div class="row" data-sym="${esc(s.s)}">${logo(s)}<div><div class="nm">${esc(s.n)}</div><div class="sub" style="white-space:normal">${vs(s)}${s.lot?`Lot ${num(s.lot)} · 1 lot ≈ ${inr(num(s.fp)*num(s.lot))}`:'Lot –'}${s.res?` · <b style="color:var(--c)">Results ${esc(s.res)}</b>`:''}</div></div><div class="rt"><div class="px">₹${f2(s.c)}</div><div class="bdg ${cls(s.p)}">${pc(s.p)}</div><div class="sub">OI ${pc(s.oi)}</div></div></div>`;
  const draw=k=>{let a=[...f];
   if(k==='nx'){const u=D.tw.up.map(x=>x.s),dn=D.tw.dn.map(x=>x.s),due=f.filter(x=>x.res);const h=(t,l)=>`<h3 style="font-size:15px;margin:14px 0 2px">${t}</h3>${l.map(row).join('')||'<div class="empty">None.</div>'}`;
    $('#foList').innerHTML=h('May rise',a.filter(x=>u.includes(x.s)).sort((x,y)=>y.p-x.p))+h('May fall',a.filter(x=>dn.includes(x.s)).sort((x,y)=>x.p-y.p))+h('Results due',due);return}
@@ -345,14 +345,13 @@ function renderMarkets(){if(!D)return;const N={NIFTY:'Nifty 50',SENSEX:'Sensex',
 /* ---------- Stocks ---------- */
 let stZ='A';
 function renderStocks(){if(!D)return;
- $('#p-stocks').innerHTML=band({lbl:lv(),title:'Stocks',p:'Every company listed on NSE and BSE, with its live price and key figures.',seal:'₹10',seed:5})+`
- <button class="sfield" data-open-search><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search all NSE &amp; BSE stocks</button><div style="height:12px"></div>
+ $('#p-stocks').innerHTML=band({lbl:lv(),title:'Stocks',p:'Every stock traded on NSE, with its price and key figures.',seal:'₹10',seed:5})+`
+ <button class="sfield" data-open-search><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search all NSE stocks</button><div style="height:12px"></div>
  <div class="card"><h2>Today's top movers</h2>${segs('stZ',[['A','All'],['L','Large cap'],['MS','Mid &amp; small']],stZ)}
   <div class="cols"><div><h3 class="up">${arr(1)}Top gainers</h3><div id="gL"></div></div><div><h3 class="dn">${arr(-1)}Top losers</h3><div id="lL"></div></div></div>
   <p class="note">Large: ₹20,000 Cr and above · Mid: ₹5,000–20,000 Cr · Small: under ₹5,000 Cr</p>
   <button class="btn" id="stMore">Show 50 more</button><button class="btn" id="stAll">Show all</button></div>
- <div class="card" id="valC"><h2>Value picks<small>8-point checklist</small></h2><div id="valB"><p class="mut">Loading company figures…</p></div></div>
- <div class="card"><h2>All-time highs and lows today</h2><div class="empty">None today.</div><p class="note">Within 2% of the highest or lowest price since listing. Biggest move first.</p></div>`;
+ <div class="card" id="valC"><h2>Value picks<small>8-point checklist</small></h2><div id="valB"><p class="mut">Loading company figures…</p></div></div>`;
  let n=10;const draw=()=>{const a=(D.stocks||[]).filter(x=>stZ==='A'||(stZ==='L'?x.z==='L':x.z!=='L'));
   const g=a.filter(x=>x.p>0).sort((x,y)=>y.p-x.p),l=a.filter(x=>x.p<0).sort((x,y)=>x.p-y.p);
   $('#gL').innerHTML=g.slice(0,n).map(moverCol).join('')||'<div class="empty">None.</div>';$('#lL').innerHTML=l.slice(0,n).map(moverCol).join('')||'<div class="empty">None.</div>';
@@ -385,15 +384,15 @@ function ipoRow(i){const tag=i.st==='open'?`<span class="st g">Closes ${esc(i.cl
  return `<div class="row" data-ipo="${esc(i.id)}">${logo({n:i.n,s:i.id})}<div><div class="nm">${esc(i.n)}</div><div class="sub"><span class="ty">${i.t==='SME'?'SME':'MAIN'}</span>${tag}</div></div><div class="rt">${right}</div></div>`}
 let ipoT='A',ipoS='open';
 function renderIpos(){const L=D?.ipos;if(!L)return;const c=t=>L.filter(i=>t==='A'||i.t===(t==='M'?'MAIN':'SME')).length,out=L.filter(i=>i.st==='allot');
- $('#p-ipos').innerHTML=band({lbl:`${L.filter(i=>i.st==='open').length} open now`,title:'Every IPO in one place',p:'Mainboard and SME issues with price band, GMP, subscription and allotment dates.',seal:'₹200',seed:6})+`
+ $('#p-ipos').innerHTML=band({lbl:`${L.filter(i=>i.st==='open').length} open now`,title:'Every IPO in one place',p:'Mainboard and SME issues from NSE with price band, subscription and dates.',seal:'₹200',seed:6})+`
  ${out.length?`<a class="ban" href="#allot"><b>${out.length} allotment${out.length>1?'s are':' is'} out</b><span class="sub">${out.map(i=>esc(i.n)).join(' · ')}</span><span class="up" style="font-weight:600">Check now →</span></a>`:''}
  ${segs('ipT',[['A',`All<i>${c('A')}</i>`],['M',`Mainboard<i>${c('M')}</i>`],['S',`SME<i>${c('S')}</i>`]],ipoT)}
  <div class="card">${segs('ipS',Object.entries(STN),ipoS)}<div id="ipList"></div></div>`;
  const draw=()=>{const a=L.filter(i=>(ipoT==='A'||i.t===(ipoT==='M'?'MAIN':'SME'))&&i.st===ipoS);$('#ipList').innerHTML=a.map(ipoRow).join('')||`<div class="empty">No ${STN[ipoS].toLowerCase()} IPOs right now.</div>`};
  onSeg('ipT',k=>{ipoT=k;draw()});onSeg('ipS',k=>{ipoS=k;draw()});draw()}
-function openIpo(i){openSheet(`<h2 style="font-size:21px">${esc(i.n)}</h2><div class="sub" style="white-space:normal">${i.t==='SME'?'SME':'Mainboard'} · ${esc(i.pr)} · lot of ${num(i.lot)} shares</div>
- <div class="kv">${[['Opens',i.open],['Closes',i.close],['Allotment',i.allot],['Listing',i.list],['GMP',i.gmp!=null?'₹'+num(i.gmp):'–'],['Subscribed',i.sub?num(i.sub)+'×':'–'],['Registrar',i.reg],['1 lot costs',inr(hiP(i)*i.lot)]].map(([k,v])=>`<div><div class="sub">${k}</div><b>${esc(v)}</b></div>`).join('')}</div>
- <p class="note">GMP is an unofficial grey-market estimate, not a guarantee.</p><button class="btn" data-close>Close</button>`)}
+function openIpo(i){openSheet(`<h2 style="font-size:21px">${esc(i.n)}</h2><div class="sub" style="white-space:normal">${i.t==='SME'?'SME':'Mainboard'} · ${esc(i.pr||'Price band not published yet')}${i.lot?` · lot of ${num(i.lot)} shares`:''}</div>
+ <div class="kv">${[['Opens',i.open],['Closes',i.close],['Allotment',i.allot],['Listing',i.list],['Subscribed',i.sub?num(i.sub)+'×':'–'],['Registrar',i.reg||'–'],['1 lot costs',i.lot&&hiP(i)?inr(hiP(i)*i.lot):'–']].map(([k,v])=>`<div><div class="sub">${k}</div><b>${esc(v)}</b></div>`).join('')}</div>
+ <p class="note">From NSE. Allotment and listing dates follow SEBI's T+3 timetable after the issue closes.</p><button class="btn" data-close>Close</button>`)}
 
 /* ---------- Allotment (PANs stay on this device only) ---------- */
 const REG={'KFin Technologies':'https://ipostatus.kfintech.com/','MUFG Intime':'https://in.mpms.mufg.com/Initial_Offer/public-issues.html','Bigshare Services':'https://ipo.bigshareonline.com/IPO_Status.html','Skyline Financial':'https://www.skylinerta.com/ipo.php'};
@@ -403,7 +402,7 @@ function renderAllot(){const L=(D?.ipos||[]).filter(i=>['allot','closed','listed
  $('#p-allot').innerHTML=band({lbl:'PANs are saved only on this phone',title:'Allotment',p:'Add your family once, then check everyone for an IPO in one tap.',seal:'₹500',seed:7})+`
  <div class="card"><h2>My PANs<small>${P.length}</small></h2>${P.map((p,i)=>`<div class="pan"><div class="av">${esc(p.name.slice(0,2).toUpperCase())}</div><div><div class="nm">${esc(p.name)}</div><div class="pm">${esc(mask(p.pan))}</div></div><span class="sub">Not checked</span><button class="ib" data-del="${i}" aria-label="Remove ${esc(p.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('')||'<div class="empty">No PANs yet.</div>'}
  <button class="add" id="addPan">+ Add PAN</button></div>
- <div class="card"><h2>IPOs to check</h2>${L.map(i=>`<div class="row" style="cursor:default">${logo({n:i.n,s:i.id})}<div><div class="nm">${esc(i.n)}</div><div class="sub"><span class="ty">${i.t==='SME'?'SME':'MAIN'}</span>${i.st==='allot'?'<span class="st g">Allotment out</span>':'Allotment '+esc(i.allot)}</div></div><a class="btn pri" style="margin:0;text-decoration:none" href="${esc(REG[i.reg]||'#')}" target="_blank" rel="noopener noreferrer">Check</a></div>`).join('')||'<div class="empty">No allotments due.</div>'}</div>`;
+ <div class="card"><h2>IPOs to check</h2>${L.map(i=>`<div class="row" style="cursor:default">${logo({n:i.n,s:i.id})}<div><div class="nm">${esc(i.n)}</div><div class="sub"><span class="ty">${i.t==='SME'?'SME':'MAIN'}</span>${i.st==='allot'?'<span class="st g">Allotment out</span>':'Allotment '+esc(i.allot)}</div></div><a class="btn pri" style="margin:0;text-decoration:none" href="${esc(REG[i.reg]||'https://www.bseindia.com/investors/appli_check.aspx')}" target="_blank" rel="noopener noreferrer">Check</a></div>`).join('')||'<div class="empty">No allotments due.</div>'}</div>`;
  $('#addPan').onclick=()=>{openSheet(`<form id="panF"><h2 style="font-size:20px">Add a PAN</h2><input class="in" id="pnN" placeholder="Name, e.g. Amma" required maxlength="30" autocomplete="off"><input class="in" id="pnP" placeholder="PAN, e.g. ABCDE1234F" maxlength="10" required autocomplete="off" style="text-transform:uppercase"><p class="note" id="pnE">Stored only on this phone. Never sent to our servers.</p><button class="btn pri">Save</button><button type="button" class="btn" data-close>Cancel</button></form>`);
   $('#panF').onsubmit=e=>{e.preventDefault();const pan=$('#pnP').value.toUpperCase().trim();if(!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)){$('#pnE').textContent='That PAN doesn\'t look right. It should be 5 letters, 4 numbers, then 1 letter.';$('#pnE').className='note dn';return}
    const P=store.get('mvp.pans',[]);const nm=$('#pnN').value.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,30);if(!nm){$('#pnE').textContent='Add a name for this PAN.';$('#pnE').className='note dn';return}
@@ -412,9 +411,9 @@ function renderAllot(){const L=(D?.ipos||[]).filter(i=>['allot','closed','listed
 
 /* ---------- Gold ---------- */
 function renderGold(){const g=D?.gold;if(!g)return;
- $('#p-gold').innerHTML=band({lbl:`${esc(g.city||'India')} · updated ${ago(D.t)}`,title:'Gold 24K, 1 gram',big:inr(g.g24/10),p:`10 grams: ${inr(g.g24)}`,seal:'Au',seed:8})+`
- <div class="grid2">${[['Gold 22K · 1 g',inr(g.g22/10),'10 g: '+inr(g.g22)],['Silver · 1 kg',inr(g.s),'1 g: '+inr(g.s/1000)],['MCX silver',pc(g.mcxs),'today']].map(([t,v,s])=>`<div class="tile"><div class="sub">${t}</div><b>${v}</b><div class="sub">${s}</div></div>`).join('')}</div>
- <p class="note">Silver: dP Gold 1 kg bar rate. Jeweller prices add making charges and GST.</p>`}
+ $('#p-gold').innerHTML=band({lbl:`${esc(g.src||'dP Gold')} rate · updated ${ago(D.t)}`,title:'Gold 24K, 1 gram',big:inr(g.g24/10),p:`10 grams: ${inr(g.g24)}`,seal:'Au',seed:8})+`
+ <div class="grid2">${[g.g22?['Gold 22K · 1 g',inr(g.g22/10),'10 g: '+inr(g.g22)]:null,g.s?['Silver · 1 kg',inr(g.s),'1 g: '+inr(g.s/1000)]:null,g.mcxs!=null?['MCX silver',pc(g.mcxs),'today']:null].filter(Boolean).map(([t,v,s])=>`<div class="tile"><div class="sub">${t}</div><b>${v}</b><div class="sub">${s}</div></div>`).join('')}</div>
+ <p class="note">Rates from dP Gold. Jeweller prices add making charges and GST.</p>`}
 
 /* ---------- Watchlist ---------- */
 const getW=()=>store.get('mvp.watch',[]);
@@ -422,7 +421,7 @@ function renderWatch(){const w=getW(),a=(D?.stocks||[]).filter(s=>w.includes(s.s
  $('#p-watch').innerHTML=band({lbl:`${a.length} saved`,title:'Watchlist',p:'Your saved stocks, biggest rise first.',seal:'★',seed:9})+`<div class="card">${a.map(stockRow).join('')||'<div class="empty">Open any stock and tap Save to keep it here.</div>'}</div>`}
 
 /* ---------- FAQ ---------- */
-const FAQ=[['Is MarketVedaPro free?','Yes. Every page is free to use.'],['Where do prices come from?','NSE and BSE market data, refreshed every few minutes while the market is open (Monday to Friday, 9:15 AM to 3:30 PM).'],['Are the signals buy or sell advice?','No. Tomorrow\'s watch and F&O signals are research for learning only, not investment advice.'],['Is my PAN safe?','Your PANs are saved only on your own phone. We never store or log them.'],['How do I install the app?','On Android, tap Install when asked. On iPhone, open the Safari menu, tap Share, then Add to Home Screen.']];
+const FAQ=[['Is MarketVedaPro free?','Yes. Every page is free to use.'],['Where do prices come from?','NSE market data (indices and global cues from Yahoo Finance, gold from dP Gold), refreshed every 15 minutes while the market is open (Monday to Friday, 9:15 AM to 3:30 PM).'],['Are the signals buy or sell advice?','No. Tomorrow\'s watch and F&O signals are research for learning only, not investment advice.'],['Is my PAN safe?','Your PANs are saved only on your own phone. We never store or log them.'],['How do I install the app?','On Android, tap Install when asked. On iPhone, open the Safari menu, tap Share, then Add to Home Screen.']];
 function renderFaq(){$('#p-faq').innerHTML=band({title:'Questions and answers',p:'How MarketVedaPro works, and how your data is kept.',seed:10})+`<div class="card">${FAQ.map(([q,a])=>`<details class="fq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`}
 
 /* ---------- stock sheet ---------- */
@@ -455,7 +454,7 @@ function show(){const k=location.hash.slice(1)||'today',ok=[...PAGES,...XPAGES].
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+ok));document.querySelectorAll('#dock a').forEach(a=>{const on=a.dataset.k===ok;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});scrollTo(0,0)}
 addEventListener('hashchange',show);
 function renderAll(){renderTicker();renderToday();renderTomorrow();renderFno();renderMarkets();renderStocks();renderIpos();renderAllot();renderGold();renderWatch();renderFaq()}
-async function load(){try{const r=await fetch('data/live.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!j||typeof j!=='object'||!j.idx)throw 0;D=j}catch(e){if(!D){$('#p-today').innerHTML='<div class="err">Couldn\'t load live prices. Check your connection; we\'ll try again in a minute.</div>';return}}
+async function load(){try{const r=await fetch('data/live.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!j||typeof j!=='object'||!j.idx||!j.idx.NIFTY||j.sample)throw 0;D=j}catch(e){if(!D){$('#p-today').innerHTML='<div class="err">Couldn\'t load live prices. Check your connection; we\'ll try again in a minute.</div>';return}}
  renderAll();if(!F)loadFund().then(()=>{if(F)renderAll()})}
 if(store.get('mvp.theme','dark')==='light')document.documentElement.classList.add('light');
 $('#tBtn').onclick=()=>{const l=document.documentElement.classList.toggle('light');store.set('mvp.theme',l?'light':'dark')};
