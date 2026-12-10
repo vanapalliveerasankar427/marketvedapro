@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'">
+<title>MarketVedaPro · Know More. Invest Smarter.</title>
+<meta name="description" content="Live NSE and BSE prices, tomorrow's watch, F&amp;O, IPOs with one-tap family allotment, and gold and silver rates. Free.">
+<meta name="theme-color" content="#0c0d10">
+<link rel="icon" href="icons/favicon-64.png">
+<link rel="preload" href="fonts/Martel-ExtraBold.woff" as="font" type="font/woff" crossorigin>
+<style>
+/* VOICE  calm and confident, a premium Indian money app
+   IDEA   a rupee note being printed: guilloche lines draw in and a price line rises, once, on arrival
+   PICTURE an animated hero band at the top; below it, every feature on one plain page, each in its section's note colour
+   COLOUR night ground #0c0d10, cream ink, section note colours; green only for the rising line
+   TYPE   Martel for headlines, Hind for text */
+@font-face{font-family:Martel;src:url(fonts/Martel-ExtraBold.woff) format('woff');font-weight:700 900;font-display:swap}
+@font-face{font-family:Hind;src:url(fonts/Hind-Regular.woff) format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:Hind;src:url(fonts/Hind-SemiBold.woff) format('woff');font-weight:600;font-display:swap}
+:root{--bg:#0c0d10;--sf:#15171c;--ln:rgba(255,255,255,.08);--ink:#f2efe6;--mut:#a3a19a;--up:#3fd08f;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:400 15.5px/1.55 Hind,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:2px solid #a99bff;outline-offset:2px;border-radius:8px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(12,13,16,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+.logo img{width:32px;height:32px;border-radius:9px}
+.logo b{font:800 18px/1 Martel,Georgia,serif}
+.logo i{font:700 11px/1 Hind,sans-serif;font-style:normal;letter-spacing:.04em;color:#1a1306;background:#f0a541;padding:4px 6px 3px;border-radius:6px}
+.skip{font-weight:600;font-size:14px;text-decoration:none;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.hero{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:4;height:clamp(190px,30vh,260px);margin:6px 0 0;border-radius:22px;overflow:hidden;background:#15171c;border:1px solid rgba(169,155,255,.28);box-shadow:0 14px 24px -6px #0c0d10}
+.hero:after{content:'';position:absolute;left:0;right:0;bottom:-30px;height:30px}
+.hero .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--c,#a99bff)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+h1{font:800 clamp(30px,8.4vw,46px)/1.08 Martel,Georgia,serif;letter-spacing:-.01em;margin:20px 0 8px;text-wrap:balance}
+.lead{color:#d0ccc2;font-size:16.5px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.btn{display:inline-block;text-decoration:none;font-weight:600;font-size:15.5px;padding:13px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.18)}
+.btn.pri{background:#f2efe6;color:#14120d;border-color:#f2efe6}
+.trust{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--mut);font-size:13px;margin:10px 0 4px}
+.trust span{display:flex;align-items:center;gap:6px}.trust span:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--up)}
+h2{font:800 22px/1.25 Martel,Georgia,serif;margin:30px 0 4px}
+.h2s{color:var(--mut);font-size:14px;margin-bottom:14px}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.f{display:block;text-decoration:none;border-radius:16px;padding:13px 13px 12px;background:color-mix(in srgb,var(--k) 10%,var(--sf));border:1px solid color-mix(in srgb,var(--k) 28%,transparent)}
+.f .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 20%,transparent);color:var(--k);margin-bottom:9px}
+.f .ic svg{width:18px;height:18px}
+.f b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.f p{color:var(--mut);font-size:13px;line-height:1.4;margin-top:3px}
+.f.wide{grid-column:1/-1}
+.steps{counter-reset:s;list-style:none;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:12px 14px;border-radius:14px;background:var(--sf);border:1px solid var(--ln);font-size:14.5px}
+.steps li:before{counter-increment:s;content:counter(s);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 14px Martel,serif;background:rgba(169,155,255,.16);color:#a99bff}
+.steps b{font-weight:600}
+.end{margin:30px 0 0;padding:22px 18px;border-radius:22px;background:linear-gradient(160deg,#211d3a,#15171c 75%);border:1px solid rgba(169,155,255,.25)}
+.end h2{margin-top:0}
+.fine{color:var(--mut);font-size:12px;margin:22px 0 calc(24px + env(safe-area-inset-bottom))}
+@media(min-width:640px){.feat{grid-template-columns:repeat(3,minmax(0,1fr))}.f.wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="./#today" data-go><img src="icons/icon-192.png" alt=""><b>MarketVeda</b><i>PRO</i></a><a class="skip" href="./#today" data-go>Skip</a></header>
+<main class="wrap">
+  <div class="hero"><canvas id="cv" aria-hidden="true"></canvas><span class="bar" id="pb"></span></div>
+  <h1>Know more. Invest smarter.</h1>
+  <p class="lead">Every Indian market number that matters, in one free app: live stocks, tomorrow's signals, F&amp;O, IPOs with family allotment, and gold and silver rates.</p>
+  <div class="cta"><a class="btn pri" href="./#today" data-go>Open MarketVedaPro</a><a class="btn" href="#features">See everything</a></div>
+  <div class="trust"><span>Free</span><span>Every NSE and BSE stock</span><span>PANs stay on your phone</span></div>
+
+  <h2 id="features">Everything in MarketVedaPro</h2>
+  <p class="h2s">Tap any one to open it.</p>
+  <div class="feat" id="feat"></div>
+
+  <h2>How it works</h2>
+  <p class="h2s">Three steps, under a minute.</p>
+  <ol class="steps">
+    <li><span><b>Open MarketVedaPro.</b> Today shows the market at a glance: Nifty, top movers, IPOs and gold.</span></li>
+    <li><span><b>Add it to your home screen.</b> On Android tap Install; on iPhone use Share, then Add to Home Screen.</span></li>
+    <li><span><b>Turn on alerts.</b> Get IPO openings, allotment results, market updates and your price alerts, even when the app is closed.</span></li>
+  </ol>
+
+  <div class="end"><h2>Free. Fast. Made for India.</h2><p class="lead" style="font-size:15px">No sign-up needed. Open it and start.</p><div class="cta"><a class="btn pri" href="./#today" data-go>Open MarketVedaPro</a><a class="btn" href="./#faq" data-go>FAQ</a></div></div>
+  <p class="fine">MarketVedaPro shows market information and research signals for learning only. It is not buy or sell advice and is not SEBI-registered.</p>
+</main>
+
+<script>
+{
+const IC={
+ today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ tomorrow:'<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+ fno:'<path d="M5 3v18M5 7h4v8H5M15 3v18M15 9h4v6h-4"/>',
+ markets:'<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/>',
+ stocks:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 15v-4M12 15V8M16 15v-3"/>',
+ ipos:'<path d="M3 10 12 4l9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+ allot:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+ gold:'<path d="M4 20h7l-1.5-5h-4zM13 20h7l-1.5-5h-4zM8.5 13h7L14 8h-4z"/>',
+ watch:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+ bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>'};
+const K={today:'#a99bff',tomorrow:'#4cb9e6',fno:'#e85aa3',markets:'#b7d14f',stocks:'#d99a66',ipos:'#f3a03f',allot:'#bdb8a6',gold:'#e7c350',watch:'#e58a8a',bell:'#a99bff',search:'#4cb9e6',phone:'#3fd08f'};
+const F=[
+ ['today','today','Today at a glance','Nifty, Sensex, market mood, a written brief and everything in one screen.',1],
+ ['stocks','stocks','Every NSE and BSE stock, live','Top gainers and losers by size, biggest move first.'],
+ ['stocks','stocks','All-time highs and lows','Stocks at their highest or lowest price since listing, today.'],
+ ['tomorrow','tomorrow',"Tomorrow's watch",'Stocks likely to rise or fall next session, with a public track record.'],
+ ['fno','fno','F&amp;O signals and lots','Lot sizes, cost of one lot, open interest, results dates and option chain links.'],
+ ['markets','markets','Markets and sectors','Every major index plus which sectors led and lagged.'],
+ ['ipos','ipos','Every IPO, with GMP','Mainboard and SME: price band, GMP, subscription and all dates.'],
+ ['allot','allot','Family allotment in one tap','Save family PANs once and check everyone together. PANs stay on your phone.'],
+ ['gold','gold','Gold and silver rates','24K, 22K and silver per kg, using the dP Gold rate.'],
+ ['watch','watch','Watchlist','Save stocks and see them live, biggest rise first.'],
+ ['today','bell','Alerts','IPO openings, last days, allotment results, market updates and price alerts.'],
+ ['today','search','Search everything','Any stock, IPO or page, from anywhere in the app.'],
+ ['faq','phone','Install as an app','Works like an app on Android and iPhone, light or dark.']];
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+document.getElementById('feat').innerHTML=F.map(([to,ic,t,p,w])=>`<a class="f${w?' wide':''}" href="./#${to}" data-go style="--k:${K[ic]}"><span class="ic">${svg(ic)}</span><b>${t}</b><p>${p}</p></a>`).join('');
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('mvp.intro','1')}catch(e){}}));
+
+/* hero: guilloche lines draw in and the Nifty line rises once, then the lines drift slowly */
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');let W=0,H=0,t0=performance.now(),NF=null;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PTS=[];{let v=.18,s=7;for(let i=0;i<=90;i++){s=(s*9301+49297)%233280;v+=(s/233280-.42)*.035+.006;PTS.push(Math.max(.05,Math.min(.95,v)))}}
+fetch('data/live.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{const n=d&&d.idx&&d.idx.NIFTY;if(n&&n.c)NF={c:+n.c,p:+n.p}}).catch(()=>{});
+function size(){const r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0)}
+const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
+const NOTE=['#a99bff','#d99a66','#4cb9e6','#e85aa3','#f3a03f','#bdb8a6','#e7c350','#a99bff'].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+let SP=0,sp=0;const prog=()=>{const m=document.documentElement.scrollHeight-innerHeight;SP=m>0?Math.min(1,Math.max(0,scrollY/m)):0};addEventListener('scroll',prog,{passive:true});prog();
+const colAt=p=>{const f=p*(NOTE.length-1),i=Math.min(NOTE.length-2,Math.floor(f)),u=f-i;return NOTE[i].map((v,j)=>Math.round(v+(NOTE[i+1][j]-v)*u))};
+function frame(now){const t=(now-t0)/1000;sp+=(SP-sp)*(reduce?1:.12);const intro=reduce?1:ease(t/1.2),draw=Math.min(1,.35+sp*1.3)*intro,rise=(.1+.9*sp)*intro;
+ const C=colAt(sp),cs=a=>`rgba(${C},${a})`;document.getElementById('pb').style.width=(sp*100)+'%';document.getElementById('pb').style.background=`rgb(${C})`;
+ cv.parentNode.style.borderColor=cs(.4);
+ cx.clearRect(0,0,W,H);
+ const cy=H*.42,amp=Math.min(H*.2,70);cx.lineWidth=.9;
+ for(let k=0;k<18;k++){const a=amp*(.35+k*.035),f=(2*Math.PI/W)*(1.1+(k%5)*.22),ph=k*.42+(reduce?0:t*.18);
+  cx.strokeStyle=cs(k%3?0.14:0.32);cx.beginPath();for(let x=0;x<=W*draw;x+=4){const y=cy+Math.sin(x*f+ph)*a+Math.sin(x*f*2.6+ph*1.4)*a*.32;x?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}
+ const rx=W-50,ry=48,R=32;cx.save();cx.translate(rx,ry);cx.rotate(reduce?0:t*.15);cx.strokeStyle=cs(.55);cx.lineWidth=.8;for(let k=0;k<32;k++){cx.rotate(Math.PI*2/32);cx.beginPath();cx.ellipse(R*.5,0,R*.5,R*.16,0,0,Math.PI*2);cx.stroke()}cx.restore();
+ cx.fillStyle=cs(1);cx.font='800 17px Martel,Georgia,serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('₹',rx,ry+1);
+ const bx=18,bw=W-36,by=H-16,bh=H*.5,n=Math.max(1,Math.floor(rise*(PTS.length-1))),pt=i=>[bx+i/(PTS.length-1)*bw,by-PTS[i]*bh];
+ cx.beginPath();for(let i=0;i<=n;i++){const[x,y]=pt(i);i?cx.lineTo(x,y):cx.moveTo(x,y)}const[ex,ey]=pt(n);
+ cx.save();cx.lineTo(ex,by);cx.lineTo(bx,by);cx.closePath();const g=cx.createLinearGradient(0,by-bh,0,by);g.addColorStop(0,'rgba(63,208,143,.25)');g.addColorStop(1,'rgba(63,208,143,0)');cx.fillStyle=g;cx.fill();cx.restore();
+ cx.beginPath();for(let i=0;i<=n;i++){const[x,y]=pt(i);i?cx.lineTo(x,y):cx.moveTo(x,y)}cx.strokeStyle='#3fd08f';cx.lineWidth=2.2;cx.lineJoin='round';cx.stroke();
+ cx.fillStyle='#3fd08f';cx.beginPath();cx.arc(ex,ey,4.5,0,Math.PI*2);cx.fill();
+ if(NF){const st=NF.c/(1+NF.p/100),val=st+(NF.c-st)*rise,pp=NF.p*rise;cx.textAlign='left';cx.textBaseline='alphabetic';
+  cx.fillStyle='rgba(242,239,230,.7)';cx.font='600 13px Hind,sans-serif';cx.fillText('Nifty 50',18,30);
+  cx.fillStyle='#f2efe6';cx.font='800 26px Martel,Georgia,serif';cx.fillText(val.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),18,62);
+  cx.fillStyle=pp>=0?'#3fd08f':'#ff6f7d';cx.font='600 14px Hind,sans-serif';cx.fillText((pp>=0?'+':'−')+Math.abs(pp).toFixed(2)+'%',18,82)}
+ requestAnimationFrame(frame)}
+addEventListener('resize',size);size();requestAnimationFrame(frame);
+document.fonts&&document.fonts.ready.then(()=>reduce&&frame(performance.now()));
+}
+</script>
+</body>
+</html>

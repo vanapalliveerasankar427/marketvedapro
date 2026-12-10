@@ -1,0 +1,12 @@
+#!/bin/sh
+# Turn a short AI video (e.g. from Higgsfield, Kling or Veo) into scroll frames for welcome.html.
+# Usage: sh tools/make_frames.sh my-video.mp4 [frames=150]
+set -e
+IN="$1"; N="${2:-150}"
+[ -f "$IN" ] || { echo "usage: sh tools/make_frames.sh video.mp4 [frames]"; exit 1; }
+DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$IN")
+FPS=$(python3 -c "print(round($N/$DUR,3))")
+rm -rf frames && mkdir frames
+ffmpeg -v error -i "$IN" -vf "fps=$FPS,scale='min(1280,iw)':-2" -q:v 4 frames/%04d.jpg
+ls frames/*.jpg | wc -l | tr -d ' ' > frames/count.txt
+echo "made $(cat frames/count.txt) frames in ./frames"
