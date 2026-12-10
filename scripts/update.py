@@ -124,31 +124,42 @@ def size(mcap_cr):
     return 'L' if mcap_cr >= 20000 else 'M' if mcap_cr >= 5000 else 'S'
 
 
+def equity_names():
+    """Company names from NSE's published equity list (public archive file)."""
+    t = get('https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv', NSE + '/')
+    out = {}
+    for row in csv.DictReader(io.StringIO(t or '')):
+        row = {k.strip(): (v or '').strip() for k, v in row.items() if k}
+        if row.get('SYMBOL') and row.get('NAME OF COMPANY'):
+            out[row['SYMBOL']] = row['NAME OF COMPANY']
+    return out
+
+
 def nse_stocks():
     ref = NSE + '/market-data/stocks-traded'
     j = getj(NSE + '/api/live-analysis-stocksTraded', ref)
     rows = (j or {}).get('total', {}).get('data') or []
     if rows:
-        print('stocksTraded row keys:', sorted(rows[0].keys()))
+        print('stocksTraded sample row:', {k: rows[0].get(k) for k in ('symbol', 'lastPrice', 'totalMarketCap', 'issuedCap')})
+    names = equity_names()
+    print('equity names:', len(names))
     out = {}
     for r in rows:
         if r.get('series') not in ('EQ', 'BE', 'BZ', 'SM', 'ST'):
             continue
         try:
-            mc = fnum(r.get('totalMarketCap'))  # lakhs
-            mc = round(mc / 100, 0) if mc else None  # crores
-            out[r['symbol']] = {'s': r['symbol'], 'n': r.get('companyName') or r['symbol'],
-                                'c': float(r['lastPrice']), 'p': round(float(r['pchange']), 2),
-                                'mc': mc, 'z': size(mc)}
+            c = float(r['lastPrice'])
+            mc = fnum(r.get('totalMarketCap'))  # NSE gives this in ₹ lakh
+            if mc:
+                mc = round(mc / 100, 0)
+            else:
+                sh = fnum(r.get('issuedCap'))  # shares issued
+                mc = round(sh * c / 1e7, 0) if sh else None  # ₹ crore
+            sym = r['symbol']
+            out[sym] = {'s': sym, 'n': names.get(sym) or sym, 'c': c, 'p': round(float(r['pchange']), 2),
+                        'mc': mc, 'z': size(mc)}
         except Exception:
             pass
-    tm = getj(NSE + '/api/equity-stockIndices?index=NIFTY%20TOTAL%20MARKET', ref)
-    print('total market rows:', len((tm or {}).get('data', [])))
-    for r in (tm or {}).get('data', []):
-        s = out.get(r.get('symbol'))
-        if s and r.get('meta'):
-            s['sec'] = r['meta'].get('industry')
-            s['n'] = r['meta'].get('companyName') or s['n']
     return list(out.values())
 
 
@@ -186,7 +197,7 @@ def lot_sizes():
     if not t:
         return out
     for row in csv.reader(io.StringIO(t)):
-        if len(row) < 3:
+        if len(row) < 3 or row[1].strip().upper() == 'SYMBOL':
             continue
         sym = row[1].strip()
         for v in row[2:]:
@@ -207,22 +218,17 @@ def oi_change():
     return out
 
 
-def fno_list(res):
-    ref = NSE + '/market-data/live-equity-market'
-    j = getj(NSE + '/api/equity-stockIndices?index=SECURITIES%20IN%20F%26O', ref)
-    rows = (j or {}).get('data', [])
-    print('F&O index rows:', len(rows))
-    if not rows:
-        return []
+def fno_list(res, stocks):
     lots, oi = lot_sizes(), oi_change()
+    print('F&O lot sizes:', len(lots), 'OI rows:', len(oi))
+    px = {s['s']: s for s in stocks}
     out = []
-    for r in rows:
-        s = r.get('symbol')
-        c, p = fnum(r.get('lastPrice')), fnum(r.get('pChange'))
-        if not s or c is None or p is None or r.get('priority') == 1:
-            continue
-        it = {'s': s, 'n': (r.get('meta') or {}).get('companyName') or s, 'c': c, 'p': round(p, 2),
-              'lot': lots.get(s), 'fp': c, 'oi': oi.get(s), 'res': short(res.get(s))}
+    for sym, lot in lots.items():
+        s = px.get(sym)
+        if not s:
+            continue  # indices (NIFTY, BANKNIFTY...) and symbols not traded today
+        it = {'s': sym, 'n': s['n'], 'c': s['c'], 'p': s['p'], 'lot': lot, 'fp': s['c'],
+              'oi': oi.get(sym), 'res': short(res.get(sym))}
         tags = []
         if it['oi'] is not None and abs(it['oi']) >= 5:
             tags.append(f"OI {'+' if it['oi'] >= 0 else '−'}{abs(it['oi']):.1f}%")
@@ -325,23 +331,22 @@ def dp_rates():
     t = get(DP)
     if not t:
         return None
-    print('dpgold sample lines:', [l[:90] for l in t.splitlines()[:8]])
     g = {}
     for line in t.splitlines():
-        p = line.split('\t')
-        if len(p) < 4:
+        p = [x.strip() for x in line.split('\t')]
+        if len(p) < 5:
             continue
-        name = p[1].upper()
-        try:
-            val = float(p[3] if p[3] not in ('-', '') else p[2])
-        except Exception:
+        name = p[2].upper()
+        val = fnum(p[4]) or fnum(p[3])  # selling rate, else buying rate
+        if not val:
             continue
         if 'GOLD' in name and '999' in name and 'g24' not in g:
-            g['g24'] = val
+            g['g24'] = round(val * 10 if val < 50000 else val, 0)  # per 10 g
         if 'GOLD' in name and ('916' in name or '22K' in name or '22 K' in name) and 'g22' not in g:
-            g['g22'] = val
-        if 'SILVER' in name and 'KG' in name and 's' not in g:
-            g['s'] = val
+            g['g22'] = round(val * 10 if val < 50000 else val, 0)
+        if 'SILVER' in name and '1 KG' in name and 's' not in g:
+            g['s'] = round(val, 0)  # per kg
+    print('gold parsed:', g)
     if 'g24' not in g:
         return None
     g['src'] = 'dP Gold'
@@ -411,11 +416,10 @@ def main():
     data['idx'] = indices() or old.get('idx', {})
     data['cues'] = pct_list(CUES) or old.get('cues', [])
     data['sectors'] = pct_list(SECT) or old.get('sectors', [])
-    nse_session()
     st = nse_stocks()
     data['stocks'] = st if len(st) > 200 else old.get('stocks', [])
     res = results_due()
-    data['fno'] = fno_list(res) or old.get('fno', [])
+    data['fno'] = fno_list(res, data['stocks']) or old.get('fno', [])
     data['ipos'] = ipos() or old.get('ipos', [])
     data['gold'] = dp_rates() or old.get('gold')
     tw = tomorrow_watch(data['stocks'], res, old.get('tw'))
