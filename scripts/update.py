@@ -30,6 +30,7 @@ op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
 
 
 def get(url, ref=None, tries=3):
+    last = None
     for i in range(tries):
         try:
             h = {'User-Agent': UA, 'Accept': 'application/json,text/plain,*/*', 'Accept-Language': 'en-US,en;q=0.9'}
@@ -38,8 +39,9 @@ def get(url, ref=None, tries=3):
             with op.open(urllib.request.Request(url, headers=h), timeout=25) as r:
                 return r.read().decode('utf-8', 'replace')
         except Exception as e:
-            print('retry', url, e)
+            last = e
             time.sleep(2 + i * 3)
+    print('FAILED', url[:110], last)
     return None
 
 
@@ -126,6 +128,8 @@ def nse_stocks():
     ref = NSE + '/market-data/stocks-traded'
     j = getj(NSE + '/api/live-analysis-stocksTraded', ref)
     rows = (j or {}).get('total', {}).get('data') or []
+    if rows:
+        print('stocksTraded row keys:', sorted(rows[0].keys()))
     out = {}
     for r in rows:
         if r.get('series') not in ('EQ', 'BE', 'BZ', 'SM', 'ST'):
@@ -139,6 +143,7 @@ def nse_stocks():
         except Exception:
             pass
     tm = getj(NSE + '/api/equity-stockIndices?index=NIFTY%20TOTAL%20MARKET', ref)
+    print('total market rows:', len((tm or {}).get('data', [])))
     for r in (tm or {}).get('data', []):
         s = out.get(r.get('symbol'))
         if s and r.get('meta'):
@@ -206,6 +211,7 @@ def fno_list(res):
     ref = NSE + '/market-data/live-equity-market'
     j = getj(NSE + '/api/equity-stockIndices?index=SECURITIES%20IN%20F%26O', ref)
     rows = (j or {}).get('data', [])
+    print('F&O index rows:', len(rows))
     if not rows:
         return []
     lots, oi = lot_sizes(), oi_change()
@@ -319,6 +325,7 @@ def dp_rates():
     t = get(DP)
     if not t:
         return None
+    print('dpgold sample lines:', [l[:90] for l in t.splitlines()[:8]])
     g = {}
     for line in t.splitlines():
         p = line.split('\t')
